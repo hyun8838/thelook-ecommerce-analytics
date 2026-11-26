@@ -352,12 +352,13 @@ def update_geo_section(start_year, start_month, end_year, end_month, selected_co
 def update_growth_kpis(start_year, start_month, end_year, end_month):
     d = _filter_growth_period(load_growth_data(), start_year, start_month, end_year, end_month)
     k = build_kpi_summary(d)
-    orders = d.iloc[-1]["orders"] if not d.empty else None
+    d_latest = d.sort_values("order_month")
+    orders = d_latest.iloc[-1]["orders"] if not d.empty else None
     from data_mart.analysis_contract import OBSERVATION_END
     if d.empty:
         month_note = "latest month"
     else:
-        latest_month = pd.Timestamp(d.iloc[-1]["order_month"]).tz_localize(None)
+        latest_month = pd.Timestamp(d_latest.iloc[-1]["order_month"]).tz_localize(None)
         partial = latest_month + pd.offsets.MonthBegin(1) > OBSERVATION_END.tz_localize(None)
         month_note = f"latest month: {latest_month:%Y-%m}" + (f", partial through {OBSERVATION_END:%Y-%m-%d %H:%M} UTC" if partial else "")
     return kpi_row([kpi_card(label, value) for label, value in [(f"Non-cancelled Order Amount ({month_note})", _format_number(k["revenue"])), (f"Identified MAU ({month_note})", _format_number(k["mau"])), (f"Buyers ({month_note})", _format_number(k["buyers"])), (f"Non-cancelled Orders ({month_note})", _format_number(orders))]])

@@ -37,8 +37,3 @@ venv/
 *.key
 
 # Internal working files
-.claude/
-.Codex/
-.codex/
-AGENTS.md
-CLAUDE.md

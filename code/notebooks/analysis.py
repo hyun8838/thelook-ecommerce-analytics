@@ -77,7 +77,7 @@ def analyze_page(page):
         cards.extend(_cards(output))
 
     if page == 'growth':
-        summary = load_parquet('mart_growth_kpi').tail(12)
+        summary = load_parquet('mart_growth_kpi').sort_values('order_month').tail(12)
     elif page == 'funnel':
         data = load_parquet('mart_funnel_session')
         summary = pd.DataFrame({
